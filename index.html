@@ -94,6 +94,45 @@
     .toast.warn { background: #b45309; }
     .qr-video { width: 100%; max-height: 280px; border-radius: 12px; background: #000; object-fit: cover; }
     .empty { text-align: center; padding: 24px 12px; color: var(--mut); font-size: 13px; }
+
+    /* === MELHORIAS DE LAYOUT & UX v1.3 === */
+    body { background: #eef2f6; -webkit-font-smoothing: antialiased; }
+    .login-card { border-radius: 24px; padding: 28px 22px; box-shadow: 0 24px 60px rgba(2,44,34,.35); }
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { padding-right: 44px; }
+    .pwd-eye { position: absolute; right: 6px; border: 0; background: transparent; font-size: 16px; cursor: pointer; padding: 6px 8px; color: var(--mut); border-radius: 8px; }
+    .topbar { background: linear-gradient(135deg, #064e3b 0%, #065f46 60%, #047857 100%); padding: 11px 14px; box-shadow: 0 4px 16px rgba(6,78,59,.22); }
+    .tb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tb-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1.5px solid rgba(255,255,255,.32); flex-shrink: 0; background: #fff; }
+    .tb-title { font-size: 15.5px; letter-spacing: -.15px; }
+    .tb-sub { font-size: 11.2px; opacity: .9; }
+    .sync-pill { backdrop-filter: blur(6px); transition: background .2s, transform .1s; }
+    .sync-pill:active { transform: scale(.95); }
+    .spin { display: inline-block; animation: semmaSpin .8s linear infinite; }
+    @keyframes semmaSpin { to { transform: rotate(360deg); } }
+    .load-strip { height: 3px; width: 100%; background: rgba(6,95,70,.12); overflow: hidden; position: sticky; top: 56px; z-index: 45; }
+    .load-strip-bar { height: 100%; width: 38%; background: linear-gradient(90deg, #10b981, #34d399, #059669); border-radius: 999px; animation: semmaSlide 1.1s ease-in-out infinite; }
+    @keyframes semmaSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(300%); } }
+    .admin-bar { background: #0f172a; padding: 9px 12px; gap: 7px; scrollbar-width: none; -ms-overflow-style: none; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .admin-bar::-webkit-scrollbar { display: none; }
+    .admin-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid #334155; background: rgba(30,41,59,.7); color: #e2e8f0; font-size: 12px; font-weight: 700; transition: all .16s ease; }
+    .admin-chip.active { background: #10b981; border-color: #34d399; color: #052e16; box-shadow: 0 2px 10px rgba(16,185,129,.35); }
+    .main { padding: 14px 14px calc(92px + var(--safe-b)); }
+    .card { border-radius: 16px; padding: 15px; margin-bottom: 13px; box-shadow: 0 4px 14px rgba(15,23,42,.05); border-color: #e2e8f0; }
+    .card-h { font-size: 14.5px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; margin-bottom: 10px; }
+    .hero-sec { border-radius: 18px; padding: 18px 16px; box-shadow: 0 10px 26px rgba(6,78,59,.2); position: relative; overflow: hidden; }
+    .kpi-grid { gap: 10px; }
+    .kpi { border-radius: 14px; padding: 13px 13px; box-shadow: 0 3px 10px rgba(15,23,42,.04); transition: transform .1s, border-color .15s; border-left: 4px solid var(--pri); }
+    .kpi:active { transform: scale(.98); border-color: var(--pri2); }
+    .list-item { border-radius: 13px; padding: 12px 13px; margin-bottom: 9px; border-left: 3.5px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,.03); transition: transform .1s; }
+    .list-item:active { transform: scale(.99); }
+    .bottom-nav { padding: 6px 8px calc(7px + var(--safe-b)); gap: 4px; background: rgba(255,255,255,.97); backdrop-filter: blur(10px); }
+    .bn-btn { border-radius: 12px; padding: 6px 4px; transition: background .16s, color .16s; }
+    .bn-btn.active { color: var(--pri); background: var(--pri-bg); }
+    /* Toast na base acima da navegação — nunca tampa o cabeçalho nem os setores */
+    .toast { top: auto; bottom: calc(78px + var(--safe-b)); padding: 11px 16px; border-radius: 14px; font-size: 13px; box-shadow: 0 12px 30px rgba(15,23,42,.28); animation: semmaToastUp .2s ease-out; }
+    @keyframes semmaToastUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .loading-card { display: flex; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 12px; padding: 10px 13px; font-size: 12.5px; font-weight: 700; margin-bottom: 11px; }
   </style>
 </head>
 <body>
@@ -113,7 +152,7 @@
         <label for="in-login">Usuário (Login do Portal)</label>
         <input id="in-login" type="text" autocomplete="username" placeholder="Ex: vinicius" required />
         <label for="in-senha">Senha</label>
-        <input id="in-senha" type="password" autocomplete="current-password" placeholder="Sua senha do Portal" required />
+        <div class="pwd-wrap"><input id="in-senha" type="password" autocomplete="current-password" placeholder="Sua senha do Portal" required /><button type="button" class="pwd-eye" onclick="toggleSenha('in-senha', this)" title="Mostrar/ocultar senha">👁️</button></div>
         <div style="margin:12px 0 14px;display:flex;align-items:center;gap:8px;">
           <input id="in-manter" type="checkbox" checked style="width:auto;" />
           <label for="in-manter" style="margin:0;font-weight:600;color:#475569;">Manter conectado neste celular (30 dias)</label>
@@ -128,7 +167,7 @@
   <div id="view-troca-senha" class="login-wrap hidden">
     <div class="login-card">
       <h2 style="margin:0 0 6px;font-size:17px;color:#065f46;">Crie sua Senha Pessoal</h2>
-      <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">Você entrou com a senha padrão (<strong>SEMMA2027</strong>). Por segurança, defina sua senha pessoal para continuar.</p>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">Você entrou com uma <strong>senha inicial ou temporária</strong>. Por segurança, defina sua senha pessoal para continuar.</p>
       <form id="form-troca-senha">
         <label>Nova Senha (mín. 6 caracteres)</label>
         <input id="ts-nova" type="password" minlength="6" required />
@@ -142,26 +181,30 @@
   <!-- APP AUTENTICADO -->
   <div id="view-app" class="hidden">
     <header class="topbar">
-      <div class="tb-left">
-        <div class="tb-title" id="tb-title">SEMMA Tucuruí</div>
-        <div class="tb-sub" id="tb-sub">Carregando...</div>
+      <div class="tb-brand">
+        <img src="icon-192.png" alt="SEMMA" class="tb-logo" />
+        <div class="tb-left">
+          <div class="tb-title" id="tb-title">SEMMA Tucuruí</div>
+          <div class="tb-sub" id="tb-sub">Carregando...</div>
+        </div>
       </div>
       <div class="tb-right">
         <button type="button" id="btn-sync-pill" class="sync-pill sync-ok" onclick="abrirModalFilaOffline()">Sincronizado</button>
-        <button type="button" class="sync-pill sync-ok" onclick="atualizarTudoOnline()" title="Atualizar dados">↻</button>
+        <button type="button" id="btn-refresh-top" class="sync-pill sync-ok" onclick="atualizarTudoOnline()" title="Atualizar dados"><span id="ic-refresh">↻</span></button>
       </div>
     </header>
+    <div id="load-strip" class="load-strip hidden"><div class="load-strip-bar"></div></div>
 
     <!-- SELETOR DE SETOR (SOMENTE ADMIN) -->
     <div id="admin-sector-bar" class="admin-bar hidden">
       <span>SETOR:</span>
-      <button type="button" class="admin-chip" data-sec="ADMIN" onclick="mudarSetorAdmin('ADMIN')">Admin</button>
-      <button type="button" class="admin-chip" data-sec="SECRETARIO" onclick="mudarSetorAdmin('SECRETARIO')">Gabinete</button>
-      <button type="button" class="admin-chip" data-sec="PROTOCOLO" onclick="mudarSetorAdmin('PROTOCOLO')">Protocolo</button>
-      <button type="button" class="admin-chip" data-sec="FISCALIZACAO" onclick="mudarSetorAdmin('FISCALIZACAO')">DFA</button>
-      <button type="button" class="admin-chip" data-sec="LICENCIAMENTO" onclick="mudarSetorAdmin('LICENCIAMENTO')">DCA</button>
-      <button type="button" class="admin-chip" data-sec="ADMINISTRATIVO" onclick="mudarSetorAdmin('ADMINISTRATIVO')">DAF</button>
-      <button type="button" class="admin-chip" data-sec="EDUCACAO" onclick="mudarSetorAdmin('EDUCACAO')">DEA / Bosque</button>
+      <button type="button" class="admin-chip" data-sec="ADMIN" onclick="mudarSetorAdmin('ADMIN')">⚙️ Admin</button>
+      <button type="button" class="admin-chip" data-sec="SECRETARIO" onclick="mudarSetorAdmin('SECRETARIO')">🏛️ Gabinete</button>
+      <button type="button" class="admin-chip" data-sec="PROTOCOLO" onclick="mudarSetorAdmin('PROTOCOLO')">📋 Protocolo</button>
+      <button type="button" class="admin-chip" data-sec="FISCALIZACAO" onclick="mudarSetorAdmin('FISCALIZACAO')">🛡️ DFA</button>
+      <button type="button" class="admin-chip" data-sec="LICENCIAMENTO" onclick="mudarSetorAdmin('LICENCIAMENTO')">📄 DCA</button>
+      <button type="button" class="admin-chip" data-sec="ADMINISTRATIVO" onclick="mudarSetorAdmin('ADMINISTRATIVO')">🏢 DAF</button>
+      <button type="button" class="admin-chip" data-sec="EDUCACAO" onclick="mudarSetorAdmin('EDUCACAO')">🌿 DEA / Bosque</button>
     </div>
 
     <main id="app-main" class="main"></main>
@@ -217,6 +260,21 @@
       el.className = 'toast ' + (tipo || 'ok');
       clearTimeout(window.__tTimer);
       window.__tTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function toggleSenha(id, btn) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      const mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      if (btn) btn.textContent = mostrar ? '🙈' : '👁️';
+    }
+
+    function setCarregandoTop(ativo) {
+      const bar = document.getElementById('load-strip');
+      const ic = document.getElementById('ic-refresh');
+      if (bar) bar.classList.toggle('hidden', !ativo);
+      if (ic) ic.classList.toggle('spin', !!ativo);
     }
 
     function saudacaoHorario() {
@@ -719,6 +777,7 @@
         renderConteudo();
       }
       if (!navigator.onLine) return;
+      setCarregandoTop(true);
       try {
         let fresh = null;
         if (SETOR_ATIVO === 'SECRETARIO' || SETOR_ATIVO === 'ADMIN') {
@@ -746,6 +805,8 @@
         }
       } catch (err) {
         toast('Aviso ao atualizar: ' + (err && err.message ? err.message : err), 'warn');
+      } finally {
+        setCarregandoTop(false);
       }
     }
 

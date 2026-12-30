@@ -1,4 +1,4 @@
-const CACHE_NAME = 'semma-mobile-shell-v1.1';
+const CACHE_NAME = 'semma-mobile-shell-v1.3';
 const SHELL_ASSETS = [
   '/mobile/',
   '/mobile/index.html',
