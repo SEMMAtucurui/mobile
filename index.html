@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://script.google.com https://script.googleusercontent.com https://drive.google.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com;" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <title>SEMMA Tucuruí — Portal Mobile</title>
+  <style>
+    :root {
+      --pri: #065f46; --pri2: #047857; --pri-bg: #ecfdf5;
+      --ink: #0f172a; --mut: #64748b; --line: #e2e8f0; --bg: #f1f5f9;
+      --card: #ffffff; --warn: #d97706; --err: #dc2626; --info: #0284c7;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+    .hidden { display: none !important; }
+    /* LOGIN */
+    .login-wrap { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; background: linear-gradient(160deg, #064e3b 0%, #065f46 55%, #0f766e 100%); }
+    .login-card { background: #fff; border-radius: 20px; padding: 24px 20px; max-width: 400px; width: 100%; margin: 0 auto; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+    .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .login-brand img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+    .login-brand h1 { margin: 0; font-size: 18px; color: var(--pri); }
+    .login-brand p { margin: 2px 0 0; font-size: 12px; color: var(--mut); }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 14px; font-family: inherit; background: #fff; color: var(--ink); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pri); box-shadow: 0 0 0 3px rgba(6,95,70,.12); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 14px; border: 0; border-radius: 11px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity .15s, transform .08s; text-decoration: none; }
+    .btn:active { transform: scale(.98); }
+    .btn-pri { background: var(--pri); color: #fff; }
+    .btn-sec { background: #e2e8f0; color: #1e293b; }
+    .btn-warn { background: #f59e0b; color: #fff; }
+    .btn-err { background: #dc2626; color: #fff; }
+    .btn-info { background: #0284c7; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-full { width: 100%; }
+    /* APP SHELL */
+    .topbar { position: sticky; top: 0; z-index: 40; background: var(--pri); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+    .tb-left { min-width: 0; }
+    .tb-title { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-sub { font-size: 11px; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 0; cursor: pointer; }
+    .sync-ok { background: rgba(255,255,255,.18); color: #fff; }
+    .sync-pend { background: #f59e0b; color: #fff; }
+    .sync-off { background: #dc2626; color: #fff; }
+    .admin-bar { background: #0f172a; color: #fff; padding: 8px 12px; display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+    .admin-bar span { font-size: 11px; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+    .admin-chip { padding: 5px 10px; border-radius: 999px; border: 1px solid #334155; background: transparent; color: #e2e8f0; font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .admin-chip.active { background: #10b981; border-color: #10b981; color: #052e16; }
+    .main { padding: 14px 14px calc(82px + var(--safe-b)); max-width: 680px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+    .card-h { font-size: 14px; font-weight: 800; margin: 0 0 8px; color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hero-sec { background: linear-gradient(135deg, #064e3b, #0f766e); color: #fff; border-radius: 16px; padding: 18px 16px; margin-bottom: 14px; }
+    .hero-sec h2 { margin: 0; font-size: 18px; }
+    .hero-sec p { margin: 4px 0 0; font-size: 12.5px; opacity: .92; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+    .kpi .lb { font-size: 11px; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .2px; }
+    .kpi .vl { font-size: 22px; font-weight: 800; color: var(--pri); margin-top: 2px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-err { background: #fee2e2; color: #991b1b; }
+    .b-info { background: #e0f2fe; color: #075985; }
+    .list-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 8px; background: #fff; }
+    .list-item strong { font-size: 13.5px; color: var(--ink); }
+    .list-meta { font-size: 11.8px; color: #475569; margin-top: 3px; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-box { background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 8px; }
+    .photo-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .photo-thumb { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid #cbd5e1; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-thumb button { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 999px; border: 0; background: rgba(220,38,38,.9); color: #fff; font-weight: 800; font-size: 12px; cursor: pointer; line-height: 1; }
+    .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid var(--line); display: flex; padding: 6px 4px calc(6px + var(--safe-b)); box-shadow: 0 -4px 16px rgba(15,23,42,.06); }
+    .bn-btn { flex: 1; border: 0; background: transparent; color: var(--mut); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .bn-btn.active { color: var(--pri); }
+    .bn-btn svg { width: 21px; height: 21px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.62); z-index: 80; display: flex; align-items: flex-end; justify-content: center; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 680px; max-height: 90vh; border-radius: 18px 18px 0 0; overflow: hidden; display: flex; flex-direction: column; }
+    .modal-hd { background: var(--pri); color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-hd h3 { margin: 0; font-size: 15px; }
+    .modal-bd { padding: 15px; overflow-y: auto; }
+    .toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 95; padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #fff; background: #0f172a; box-shadow: 0 10px 28px rgba(0,0,0,.25); max-width: 92vw; text-align: center; }
+    .toast.ok { background: #065f46; }
+    .toast.err { background: #b91c1c; }
+    .toast.warn { background: #b45309; }
+    .qr-video { width: 100%; max-height: 280px; border-radius: 12px; background: #000; object-fit: cover; }
+    .empty { text-align: center; padding: 24px 12px; color: var(--mut); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- TELA DE LOGIN -->
+  <div id="view-login" class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="icon-192.png" alt="SEMMA Tucuruí" />
+        <div>
+          <h1>SEMMA Tucuruí</h1>
+          <p>Portal Mobile Setorial • 2027</p>
+        </div>
+      </div>
+      <form id="form-login">
+        <label for="in-login">Usuário (Login do Portal)</label>
+        <input id="in-login" type="text" autocomplete="username" placeholder="Ex: vinicius" required />
+        <label for="in-senha">Senha</label>
+        <input id="in-senha" type="password" autocomplete="current-password" placeholder="Sua senha do Portal" required />
+        <div style="margin:12px 0 14px;display:flex;align-items:center;gap:8px;">
+          <input id="in-manter" type="checkbox" checked style="width:auto;" />
+          <label for="in-manter" style="margin:0;font-weight:600;color:#475569;">Manter conectado neste celular (30 dias)</label>
+        </div>
+        <button id="btn-entrar" type="submit" class="btn btn-pri btn-full">Entrar no Setor</button>
+      </form>
+      <p style="font-size:11px;color:#64748b;text-align:center;margin:14px 0 0;">Prefeitura Municipal de Tucuruí – PA • SEMMA</p>
+    </div>
+  </div>
+
+  <!-- TELA TROCA OBRIGATÓRIA DE SENHA -->
+  <div id="view-troca-senha" class="login-wrap hidden">
+    <div class="login-card">
+      <h2 style="margin:0 0 6px;font-size:17px;color:#065f46;">Crie sua Senha Pessoal</h2>
+      <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">Você entrou com a senha padrão (<strong>SEMMA2027</strong>). Por segurança, defina sua senha pessoal para continuar.</p>
+      <form id="form-troca-senha">
+        <label>Nova Senha (mín. 6 caracteres)</label>
+        <input id="ts-nova" type="password" minlength="6" required />
+        <label>Confirmar Nova Senha</label>
+        <input id="ts-conf" type="password" minlength="6" required />
+        <button type="submit" class="btn btn-pri btn-full" style="margin-top:14px;">Salvar Nova Senha e Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP AUTENTICADO -->
+  <div id="view-app" class="hidden">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="tb-title" id="tb-title">SEMMA Tucuruí</div>
+        <div class="tb-sub" id="tb-sub">Carregando...</div>
+      </div>
+      <div class="tb-right">
+        <button type="button" id="btn-sync-pill" class="sync-pill sync-ok" onclick="abrirModalFilaOffline()">Sincronizado</button>
+        <button type="button" class="sync-pill sync-ok" onclick="atualizarTudoOnline()" title="Atualizar dados">↻</button>
+      </div>
+    </header>
+
+    <!-- SELETOR DE SETOR (SOMENTE ADMIN) -->
+    <div id="admin-sector-bar" class="admin-bar hidden">
+      <span>SETOR:</span>
+      <button type="button" class="admin-chip" data-sec="ADMIN" onclick="mudarSetorAdmin('ADMIN')">Admin</button>
+      <button type="button" class="admin-chip" data-sec="SECRETARIO" onclick="mudarSetorAdmin('SECRETARIO')">Gabinete</button>
+      <button type="button" class="admin-chip" data-sec="PROTOCOLO" onclick="mudarSetorAdmin('PROTOCOLO')">Protocolo</button>
+      <button type="button" class="admin-chip" data-sec="FISCALIZACAO" onclick="mudarSetorAdmin('FISCALIZACAO')">DFA</button>
+      <button type="button" class="admin-chip" data-sec="LICENCIAMENTO" onclick="mudarSetorAdmin('LICENCIAMENTO')">DCA</button>
+      <button type="button" class="admin-chip" data-sec="ADMINISTRATIVO" onclick="mudarSetorAdmin('ADMINISTRATIVO')">DAF</button>
+      <button type="button" class="admin-chip" data-sec="EDUCACAO" onclick="mudarSetorAdmin('EDUCACAO')">DEA / Bosque</button>
+    </div>
+
+    <main id="app-main" class="main"></main>
+    <nav id="bottom-nav" class="bottom-nav"></nav>
+  </div>
+
+  <!-- MODAL GENÉRICO (BOTTOM SHEET) -->
+  <div id="modal-bg" class="modal-bg hidden" onclick="if(event.target===this)fecharModal()">
+    <div class="modal-sheet">
+      <div class="modal-hd">
+        <h3 id="modal-title">Detalhes</h3>
+        <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;" onclick="fecharModal()">Fechar</button>
+      </div>
+      <div id="modal-body" class="modal-bd"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO CENTRAL — APENAS 1 URL FIXA (00_PORTAL)
+    // =========================================================================
+    const PORTAL_API_URL = 'https://script.google.com/macros/s/AKfycbyjD901goilMQ24qji3YWzCRvTe8i9ZsG9MsXATARCbR5EMYvEXff5mo0ZH6mhOy_ub/exec';
+    const STORAGE_KEY = 'semma_mobile_session_v1';
+    const DB_NAME = 'semma_mobile_db';
+    const DB_VER = 1;
+
+    let SESS = null; // { token, user, mobile, tokenRenovadoEm, expiraLocalMs }
+    let SETOR_ATIVO = '';
+    let ABA_ATIVA = '';
+    let DADOS = { executivo: null, protocolo: null, dfa: null, guias: null, dca: null, daf: null, dea: null };
+    let FOTOS_DRAFT = []; // [{ dataUrl, origem: 'camera'|'galeria' }]
+    let GPS_ATUAL = null; // { lat, lng, acc }
+    let QR_STREAM = null;
+    let SYNC_RUNNING = false;
+
+    // =========================================================================
+    // UTILITÁRIOS SEGUROS (XSS-SAFE, UUID, TOAST, ROTA GPS)
+    // =========================================================================
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function uuidV4() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'mut-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    function toast(msg, tipo) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast ' + (tipo || 'ok');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    function saudacaoHorario() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Bom dia';
+      if (h < 18) return 'Boa tarde';
+      return 'Boa noite';
+    }
+
+    function abrirRotaMaps(endereco, coords) {
+      let dest = '';
+      const cMatch = String(coords || endereco || '').match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/);
+      if (cMatch) {
+        dest = cMatch[1] + ',' + cMatch[2];
+      } else {
+        let limpo = String(endereco || '').replace(/^(end[a-z.]*:|local:)\s*/i, '').replace(/\s+/g, ' ').trim();
+        if (limpo && !/tucuru/i.test(limpo)) limpo += ', Tucuruí - PA, Brasil';
+        dest = limpo || 'Tucuruí - PA';
+      }
+      window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest), '_blank', 'noopener');
+    }
+
+    function capturarGps(cb) {
+      if (!navigator.geolocation) { if (cb) cb(null); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          GPS_ATUAL = {
+            lat: Number(pos.coords.latitude.toFixed(6)),
+            lng: Number(pos.coords.longitude.toFixed(6)),
+            acc: Math.round(pos.coords.accuracy || 0)
+          };
+          if (cb) cb(GPS_ATUAL);
+        },
+        () => { if (cb) cb(null); },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+      );
+    }
+
+    // =========================================================================
+    // INDEXEDDB — CACHE DE LEITURA + FILA OFFLINE SEQUENCIAL
+    // =========================================================================
+    function abrirDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('cache_leitura')) db.createObjectStore('cache_leitura', { keyPath: 'chave' });
+          if (!db.objectStoreNames.contains('fila_envio')) db.createObjectStore('fila_envio', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPut(store, obj) {
+      const db = await abrirDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(obj);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function dbGet(store, key) {
+      const db = await abrirDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+    }
+
+    async function dbGetAll(store) {
+      const db = await abrirDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => rej(r.error);
+      });
+    }
+
+    async function dbDel(store, key) {
+      const db = await abrirDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    async function limparTodosDadosLocaisBYOD() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try {
+        const db = await abrirDB();
+        await new Promise((res) => {
+          // Apaga apenas cache de consulta; NUNCA apaga fila_envio (vinculada ao ownerId do servidor)
+          const tx = db.transaction(['cache_leitura'], 'readwrite');
+          tx.objectStore('cache_leitura').clear();
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        });
+      } catch (e) {}
+      DADOS = { executivo: null, protocolo: null, dfa: null, guias: null, dca: null, daf: null, dea: null };
+      SESS = null;
+    }
+
+    // =========================================================================
+    // COMUNICAÇÃO HTTP COM GAS (CORS-SAFE text/plain) + RENOVAÇÃO DE TOKEN
+    // =========================================================================
+    async function postJsonGas(url, payload) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const txt = await resp.text();
+      let data;
+      try { data = JSON.parse(txt); } catch (e) { throw new Error('Resposta inválida do servidor.'); }
+      if (data && data.msg && /sess[aã]o inv[aá]lida|expirada|acesso negado/i.test(data.msg)) {
+        await tratarSessaoRevogada();
+        throw new Error(data.msg);
+      }
+      return data;
+    }
+
+    async function tratarSessaoRevogada() {
+      await limparTodosDadosLocaisBYOD();
+      mostrarTela('login');
+      toast('Sua sessão expirou ou foi desconectada pelo Admin. Faça login novamente.', 'err');
+    }
+
+    async function garantirTokenModuloFresco() {
+      if (!SESS || !SESS.token) throw new Error('Não autenticado.');
+      // Renovar portalToken se tiver mais de 22 minutos (TTL servidor = 30 min)
+      const idadeMs = Date.now() - Number(SESS.tokenRenovadoEm || 0);
+      if (idadeMs > 22 * 60 * 1000 && navigator.onLine) {
+        const res = await postJsonGas(PORTAL_API_URL, { acao: 'restaurar', token: SESS.token });
+        if (res && res.ok) {
+          SESS.user = res.user;
+          SESS.mobile = res.mobile;
+          SESS.tokenRenovadoEm = Date.now();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SESS));
+        }
+      }
+    }
+
+    async function chamarPortal(acao, extra) {
+      const payload = Object.assign({ acao: acao, token: SESS ? SESS.token : '' }, extra || {});
+      return postJsonGas(PORTAL_API_URL, payload);
+    }
+
+    async function chamarModulo(moduloChave, fn, args) {
+      await garantirTokenModuloFresco();
+      const url = SESS && SESS.mobile && SESS.mobile.endpoints && SESS.mobile.endpoints[moduloChave];
+      const tok = SESS && SESS.mobile && SESS.mobile.tokens && SESS.mobile.tokens[moduloChave];
+      if (!url || !tok) throw new Error('Módulo "' + moduloChave + '" indisponível para o seu perfil.');
+      const res = await postJsonGas(url, { portalToken: tok, fn: fn, args: args || [] });
+      if (!res || !res.ok) throw new Error((res && (res.erro || res.msg)) || 'Erro ao executar ' + fn);
+      return res.res;
+    }
+
+    // =========================================================================
+    // FILA OFFLINE SEQUENCIAL (ENVIA 1 POR VEZ + IDEMPOTÊNCIA)
+    // =========================================================================
+    async function atualizarSeloSync() {
+      const pill = document.getElementById('btn-sync-pill');
+      if (!pill) return;
+      const itens = await dbGetAll('fila_envio');
+      if (!navigator.onLine) {
+        pill.className = 'sync-pill sync-off';
+        pill.textContent = 'Offline (' + itens.length + ')';
+      } else if (itens.length > 0) {
+        pill.className = 'sync-pill sync-pend';
+        pill.textContent = itens.length + ' pendente' + (itens.length > 1 ? 's' : '');
+      } else {
+        pill.className = 'sync-pill sync-ok';
+        pill.textContent = 'Sincronizado';
+      }
+    }
+
+    async function enfileirarOuEnviar(moduloChave, fn, args, tituloItem) {
+      const mutId = uuidV4();
+      if (args && args[0] && typeof args[0] === 'object') {
+        args[0].clientMutationId = mutId;
+      }
+      const item = {
+        id: mutId,
+        ownerId: String((SESS && SESS.user && SESS.user.id) || ''),
+        titulo: tituloItem || fn,
+        modulo: moduloChave,
+        fn: fn,
+        args: args,
+        criadoEm: new Date().toLocaleString('pt-BR'),
+        tentativas: 0,
+        ultimoErro: ''
+      };
+      await dbPut('fila_envio', item);
+      await atualizarSeloSync();
+
+      if (navigator.onLine) {
+        const ok = await processarFilaOffline(true);
+        return { enviadoAgora: ok, id: mutId };
+      } else {
+        toast('Sem sinal! Salvo na fila offline e será enviado quando o 4G voltar.', 'warn');
+        return { enviadoAgora: false, id: mutId };
+      }
+    }
+
+    async function processarFilaOffline(silencioso) {
+      if (SYNC_RUNNING || !navigator.onLine || !SESS) return false;
+      SYNC_RUNNING = true;
+      let enviados = 0;
+      try {
+        const uidAtual = String((SESS && SESS.user && SESS.user.id) || '');
+        const todosItens = await dbGetAll('fila_envio');
+        const itens = todosItens.filter((it) => !it.ownerId || String(it.ownerId) === uidAtual);
+        itens.sort((a, b) => String(a.criadoEm).localeCompare(String(b.criadoEm)));
+        for (let i = 0; i < itens.length; i++) {
+          const it = itens[i];
+          try {
+            await chamarModulo(it.modulo, it.fn, it.args);
+            await dbDel('fila_envio', it.id);
+            enviados++;
+          } catch (err) {
+            it.tentativas = (it.tentativas || 0) + 1;
+            it.ultimoErro = err && err.message ? err.message : String(err);
+            await dbPut('fila_envio', it);
+            break; // fila estritamente sequencial: pausa ao falhar
+          }
+        }
+      } finally {
+        SYNC_RUNNING = false;
+        await atualizarSeloSync();
+      }
+      if (enviados > 0 && !silencioso) {
+        toast(enviados + ' registro(s) sincronizado(s) com o Drive/Planilha!', 'ok');
+      }
+      return enviados > 0;
+    }
+
+    async function abrirModalFilaOffline() {
+      const itens = await dbGetAll('fila_envio');
+      let h = '<p style="margin:0 0 10px;font-size:12.5px;color:#475569;">Registros salvos temporariamente neste aparelho aguardando conexão. Assim que confirmados no Google Drive, são limpos da fila automaticamente (suas fotos na galeria/Timestamp permanecem intactas).</p>';
+      if (!itens.length) {
+        h += '<div class="empty">Tudo sincronizado! Nenhuma pendência offline.</div>';
+      } else {
+        h += itens.map((it) => '<div class="list-item"><strong>' + esc(it.titulo) + '</strong><div class="list-meta">Criado em: ' + esc(it.criadoEm) + ' • Tentativas: ' + esc(it.tentativas) + (it.ultimoErro ? ('<br><span style="color:#dc2626;">Erro: ' + esc(it.ultimoErro) + '</span>') : '') + '</div></div>').join('');
+        h += '<button type="button" class="btn btn-pri btn-full" onclick="fecharModal();processarFilaOffline(false);">Sincronizar Agora</button>';
+      }
+      abrirModal('Fila de Sincronização Offline (' + itens.length + ')', h);
+    }
+
+    // =========================================================================
+    // FOTOS — CÂMERA + GALERIA (TIMESTAMP) + COMPRESSÃO + CARIMBO OPCIONAL
+    // =========================================================================
+    function renderWidgetFotos(containerId, permitirCarimboPadrao) {
+      FOTOS_DRAFT = [];
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      host.innerHTML = ''
+        + '<div class="photo-box">'
+        + '  <div style="display:flex;gap:8px;flex-wrap:wrap;">'
+        + '    <label class="btn btn-pri btn-sm" style="margin:0;flex:1;cursor:pointer;">Tirar Foto (Câmera)<input type="file" accept="image/*" capture="environment" class="hidden" onchange="adicionarFotosDraft(this,\'camera\',\'' + containerId + '\')" /></label>'
+        + '    <label class="btn btn-sec btn-sm" style="margin:0;flex:1;cursor:pointer;">Galeria / Timestamp<input type="file" accept="image/*" multiple class="hidden" onchange="adicionarFotosDraft(this,\'galeria\',\'' + containerId + '\')" /></label>'
+        + '  </div>'
+        + '  <div style="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#334155;">'
+        + '    <input id="' + containerId + '-stamp" type="checkbox" ' + (permitirCarimboPadrao ? 'checked' : '') + ' style="width:auto;" />'
+        + '    <span>Carimbar Data/Hora/GPS ao tirar pela câmera (desligado automaticamente para fotos da galeria/Timestamp)</span>'
+        + '  </div>'
+        + '  <div id="' + containerId + '-thumbs" class="photo-thumbs"></div>'
+        + '</div>';
+    }
+
+    function adicionarFotosDraft(inputEl, origem, containerId) {
+      const files = Array.from((inputEl && inputEl.files) || []);
+      const restantes = 4 - FOTOS_DRAFT.length;
+      if (restantes <= 0) { toast('Limite de 4 fotos por envio atingido.', 'warn'); return; }
+      const stampChk = document.getElementById(containerId + '-stamp');
+      const aplicarCarimbo = (origem === 'camera') && Boolean(stampChk && stampChk.checked);
+
+      files.slice(0, restantes).forEach((file) => {
+        const rd = new FileReader();
+        rd.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1200;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            if (aplicarCarimbo) {
+              const barH = Math.max(28, Math.round(h * 0.045));
+              ctx.fillStyle = 'rgba(0,0,0,0.62)';
+              ctx.fillRect(0, h - barH, w, barH);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold ' + Math.max(12, Math.round(barH * 0.52)) + 'px Arial';
+              const gpsTxt = GPS_ATUAL ? (' • GPS: ' + GPS_ATUAL.lat + ', ' + GPS_ATUAL.lng) : '';
+              ctx.fillText('SEMMA TUCURUÍ • ' + new Date().toLocaleString('pt-BR') + gpsTxt, 10, h - Math.round(barH * 0.28));
+            }
+            FOTOS_DRAFT.push({ dataUrl: cv.toDataURL('image/jpeg', 0.78), origem: origem });
+            atualizarThumbsFotos(containerId);
+          };
+          img.src = rd.result;
+        };
+        rd.readAsDataURL(file);
+      });
+      inputEl.value = '';
+    }
+
+    function atualizarThumbsFotos(containerId) {
+      const host = document.getElementById(containerId + '-thumbs');
+      if (!host) return;
+      host.innerHTML = FOTOS_DRAFT.map((f, i) => '<div class="photo-thumb"><img src="' + f.dataUrl + '" /><button type="button" onclick="FOTOS_DRAFT.splice(' + i + ',1);atualizarThumbsFotos(\'' + containerId + '\')">×</button></div>').join('');
+    }
+
+    // =========================================================================
+    // LEITOR DE QR CODE (G2)
+    // =========================================================================
+    function abrirLeitorQR() {
+      pararCameraQR();
+      const body = ''
+        + '<video id="qr-video" class="qr-video" playsinline autoplay muted></video>'
+        + '<p id="qr-status" style="font-size:12px;color:#475569;margin:8px 0;">Aponte a câmera para o QR Code da Licença, Guia de Pescado, Notificação ou Protocolo.</p>'
+        + '<div style="display:flex;gap:6px;margin-top:8px;">'
+        + '  <input id="qr-manual" type="text" placeholder="Ou cole/digite o código de verificação..." />'
+        + '  <button type="button" class="btn btn-pri btn-sm" onclick="processarCodigoQR(document.getElementById(\'qr-manual\').value)">Verificar</button>'
+        + '</div>';
+      abrirModal('Leitor de QR Code SEMMA', body);
+      iniciarCameraQR();
+    }
+
+    async function iniciarCameraQR() {
+      const video = document.getElementById('qr-video');
+      const st = document.getElementById('qr-status');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (st) st.textContent = 'Câmera indisponível neste navegador. Use o campo abaixo para digitar o código.';
+        return;
+      }
+      try {
+        QR_STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = QR_STREAM;
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const loop = async () => {
+            if (!QR_STREAM) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length) {
+                pararCameraQR();
+                processarCodigoQR(codes[0].rawValue);
+                return;
+              }
+            } catch (e) {}
+            requestAnimationFrame(loop);
+          };
+          requestAnimationFrame(loop);
+        } else {
+          if (st) st.textContent = 'Leitura automática não suportada nesta versão do WebView. Digite o código abaixo.';
+        }
+      } catch (e) {
+        if (st) st.textContent = 'Permissão de câmera negada. Use o campo manual abaixo.';
+      }
+    }
+
+    function pararCameraQR() {
+      if (QR_STREAM) {
+        QR_STREAM.getTracks().forEach((t) => t.stop());
+        QR_STREAM = null;
+      }
+    }
+
+    function processarCodigoQR(valor) {
+      const v = String(valor || '').trim();
+      if (!v) return;
+      fecharModal();
+      if (/^https?:\/\//i.test(v)) {
+        window.open(v, '_blank', 'noopener');
+      } else {
+        window.open('https://semmatucurui.github.io/verifica/?codigo=' + encodeURIComponent(v), '_blank', 'noopener');
+      }
+    }
+
+    // =========================================================================
+    // MODAIS E TELAS
+    // =========================================================================
+    function abrirModal(titulo, html) {
+      document.getElementById('modal-title').textContent = titulo;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-bg').classList.remove('hidden');
+    }
+
+    function fecharModal() {
+      pararCameraQR();
+      document.getElementById('modal-bg').classList.add('hidden');
+    }
+
+    function mostrarTela(nome) {
+      document.getElementById('view-login').classList.toggle('hidden', nome !== 'login');
+      document.getElementById('view-troca-senha').classList.toggle('hidden', nome !== 'troca');
+      document.getElementById('view-app').classList.toggle('hidden', nome !== 'app');
+    }
+
+    // =========================================================================
+    // MENU INFERIOR POR SETOR
+    // =========================================================================
+    const MENUS_SETOR = {
+      SECRETARIO: [
+        { id: 'sec_home', lbl: 'Gabinete' },
+        { id: 'sec_360', lbl: 'Prontuário 360º' },
+        { id: 'qr', lbl: 'Ler QR' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      PROTOCOLO: [
+        { id: 'prot_lista', lbl: 'Consultar' },
+        { id: 'prot_novo', lbl: 'Novo / Foto' },
+        { id: 'qr', lbl: 'Ler QR' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      FISCALIZACAO: [
+        { id: 'dfa_dossies', lbl: 'Dossiês' },
+        { id: 'dfa_guias', lbl: 'Guias' },
+        { id: 'dfa_rgf', lbl: 'Fauna RGF' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      LICENCIAMENTO: [
+        { id: 'dca_proc', lbl: 'Processos' },
+        { id: 'dca_vist', lbl: 'Vistoria' },
+        { id: 'qr', lbl: 'Ler QR' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      ADMINISTRATIVO: [
+        { id: 'daf_fotos', lbl: 'Fotos/Bens' },
+        { id: 'daf_feira', lbl: 'Trailers' },
+        { id: 'daf_eq', lbl: 'Equatorial' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      EDUCACAO: [
+        { id: 'dea_rgf', lbl: 'Fauna RGF' },
+        { id: 'dea_chamada', lbl: 'Chamada' },
+        { id: 'dea_bosque', lbl: 'Bosque/Ações' },
+        { id: 'conta', lbl: 'Conta' }
+      ],
+      ADMIN: [
+        { id: 'adm_home', lbl: 'Painel' },
+        { id: 'sec_360', lbl: '360º' },
+        { id: 'adm_users', lbl: 'Usuários' },
+        { id: 'conta', lbl: 'Conta' }
+      ]
+    };
+
+    function iconeNav(id) {
+      const svgs = {
+        qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 4h3v3h-3z"/>',
+        conta: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/>',
+        default: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>'
+      };
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (svgs[id] || svgs.default) + '</svg>';
+    }
+
+    function renderBottomNav() {
+      const itens = MENUS_SETOR[SETOR_ATIVO] || MENUS_SETOR.SECRETARIO;
+      const nav = document.getElementById('bottom-nav');
+      nav.innerHTML = itens.map((it) => '<button type="button" class="bn-btn ' + (ABA_ATIVA === it.id ? 'active' : '') + '" onclick="abrirAba(\'' + it.id + '\')">' + iconeNav(it.id) + '<span>' + esc(it.lbl) + '</span></button>').join('');
+    }
+
+    function abrirAba(id) {
+      if (id === 'qr') { abrirLeitorQR(); return; }
+      ABA_ATIVA = id;
+      renderBottomNav();
+      renderConteudo();
+    }
+
+    function mudarSetorAdmin(setor) {
+      SETOR_ATIVO = setor;
+      document.querySelectorAll('.admin-chip').forEach((b) => b.classList.toggle('active', b.dataset.sec === setor));
+      const itens = MENUS_SETOR[SETOR_ATIVO] || [];
+      ABA_ATIVA = itens.length ? itens[0].id : 'conta';
+      renderBottomNav();
+      renderConteudo();
+      carregarDadosSetorAtivo();
+    }
+
+    // =========================================================================
+    // CARREGAMENTO DE DADOS (CACHE INSTANTÂNEO + ATUALIZAÇÃO EM SEGUNDO PLANO)
+    // =========================================================================
+    async function carregarDadosSetorAtivo() {
+      const chave = 'cache_' + SETOR_ATIVO;
+      const cached = await dbGet('cache_leitura', chave);
+      if (cached && cached.dados) {
+        aplicarDadosSetor(SETOR_ATIVO, cached.dados);
+        renderConteudo();
+      }
+      if (!navigator.onLine) return;
+      try {
+        let fresh = null;
+        if (SETOR_ATIVO === 'SECRETARIO' || SETOR_ATIVO === 'ADMIN') {
+          fresh = await chamarPortal('painel_executivo');
+        } else if (SETOR_ATIVO === 'PROTOCOLO') {
+          fresh = await chamarModulo('protocolo', 'listarProtocolos', [{}]);
+        } else if (SETOR_ATIVO === 'FISCALIZACAO') {
+          const [d1, d2, d3] = await Promise.all([
+            chamarModulo('fiscalizacao', 'carregarDadosIniciais', []).catch(() => null),
+            chamarModulo('guias', 'getDadosIniciais', []).catch(() => null),
+            chamarModulo('dea', 'carregarDadosIniciaisDEA', []).catch(() => null)
+          ]);
+          fresh = { dfa: d1, guias: d2, dea: d3 };
+        } else if (SETOR_ATIVO === 'LICENCIAMENTO') {
+          fresh = await chamarModulo('licenciamento', 'carregarDadosIniciaisDCA', []);
+        } else if (SETOR_ATIVO === 'ADMINISTRATIVO') {
+          fresh = await chamarModulo('administrativo', 'carregarDadosIniciaisDAF', []);
+        } else if (SETOR_ATIVO === 'EDUCACAO') {
+          fresh = await chamarModulo('dea', 'carregarDadosIniciaisDEA', []);
+        }
+        if (fresh) {
+          aplicarDadosSetor(SETOR_ATIVO, fresh);
+          await dbPut('cache_leitura', { chave: chave, dados: fresh, em: Date.now() });
+          renderConteudo();
+        }
+      } catch (err) {
+        toast('Aviso ao atualizar: ' + (err && err.message ? err.message : err), 'warn');
+      }
+    }
+
+    function aplicarDadosSetor(setor, dados) {
+      if (setor === 'SECRETARIO' || setor === 'ADMIN') DADOS.executivo = dados;
+      else if (setor === 'PROTOCOLO') DADOS.protocolo = dados;
+      else if (setor === 'FISCALIZACAO') {
+        DADOS.dfa = dados.dfa; DADOS.guias = dados.guias; DADOS.dea = dados.dea;
+      } else if (setor === 'LICENCIAMENTO') DADOS.dca = dados;
+      else if (setor === 'ADMINISTRATIVO') DADOS.daf = dados;
+      else if (setor === 'EDUCACAO') DADOS.dea = dados;
+    }
+
+    async function atualizarTudoOnline() {
+      if (!navigator.onLine) { toast('Sem conexão no momento.', 'warn'); return; }
+      toast('Atualizando...', 'ok');
+      await processarFilaOffline(false);
+      await carregarDadosSetorAtivo();
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS TELAS POR ABA
+    // =========================================================================
+    function renderConteudo() {
+      const main = document.getElementById('app-main');
+      if (ABA_ATIVA === 'sec_home') return renderGabineteSecretario(main, false);
+      if (ABA_ATIVA === 'adm_home') return renderGabineteSecretario(main, true);
+      if (ABA_ATIVA === 'sec_360') return renderProntuario360(main);
+      if (ABA_ATIVA === 'adm_users') return renderUsuariosAdmin(main);
+      if (ABA_ATIVA === 'prot_lista') return renderProtocoloLista(main);
+      if (ABA_ATIVA === 'prot_novo') return renderProtocoloNovo(main);
+      if (ABA_ATIVA === 'dfa_dossies') return renderDfaDossies(main);
+      if (ABA_ATIVA === 'dfa_guias') return renderDfaGuias(main);
+      if (ABA_ATIVA === 'dfa_rgf' || ABA_ATIVA === 'dea_rgf') return renderFaunaRgf(main);
+      if (ABA_ATIVA === 'dea_chamada') return renderChamadaBosque(main);
+      if (ABA_ATIVA === 'dea_bosque') return renderBosqueAcoes(main);
+      if (ABA_ATIVA === 'dca_proc') return renderDcaProcessos(main);
+      if (ABA_ATIVA === 'dca_vist') return renderDcaVistoria(main);
+      if (ABA_ATIVA === 'daf_fotos') return renderDafFotos(main);
+      if (ABA_ATIVA === 'daf_feira') return renderDafTrailers(main);
+      if (ABA_ATIVA === 'daf_eq') return renderDafEquatorial(main);
+      return renderConta(main);
+    }
+
+    // --- GABINETE EXECUTIVO (SECRETARIO / ADMIN) ---
+    function renderGabineteSecretario(el, ehAdmin) {
+      const nome = (SESS && SESS.user && SESS.user.nome) || 'Gestor';
+      const ex = DADOS.executivo || {};
+      const st = ex.stats || {};
+      const alertas = ex.alertas || [];
+      const tituloSaud = ehAdmin
+        ? (saudacaoHorario() + ', ' + nome.split(' ')[0])
+        : (saudacaoHorario() + ', Secretário ' + nome.split(' ').slice(0, 2).join(' '));
+
+      el.innerHTML = ''
+        + '<div class="hero-sec">'
+        + '  <h2>' + esc(tituloSaud) + '</h2>'
+        + '  <p>O que deseja acompanhar hoje na SEMMA Tucuruí?</p>'
+        + '  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">'
+        + '    <button type="button" class="btn btn-sm" style="background:#fff;color:#065f46;" onclick="abrirAba(\'sec_360\')">Buscar Cidadão / Empresa</button>'
+        + '    <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,.18);color:#fff;" onclick="abrirLeitorQR()">Validar QR Code</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="card">'
+        + '  <div class="card-h"><span>Produção por Setor (Toque para detalhar)</span><span class="badge b-ok">Atualizado: ' + esc(ex.geradoEm || 'Agora') + '</span></div>'
+        + '  <div class="kpi-grid">'
+        + '    <div class="kpi" onclick="verDetalheSetorGabinete(\'Protocolo Digital\', ' + Number(st.protocolos || 0) + ')"><div class="lb">Protocolo</div><div class="vl">' + esc(st.protocolos ?? '—') + '</div></div>'
+        + '    <div class="kpi" onclick="verDetalheSetorGabinete(\'DFA — Fiscalização\', ' + Number(st.fiscalizacao || 0) + ')"><div class="lb">DFA Fiscalização</div><div class="vl">' + esc(st.fiscalizacao ?? '—') + '</div></div>'
+        + '    <div class="kpi" onclick="verDetalheSetorGabinete(\'DCA — Licenciamento\', ' + Number(st.licenciamento || 0) + ')"><div class="lb">DCA Processos</div><div class="vl">' + esc(st.licenciamento ?? '—') + '</div></div>'
+        + '    <div class="kpi" onclick="verDetalheSetorGabinete(\'DAF — Administrativo\', ' + Number(st.administrativo || 0) + ')"><div class="lb">DAF Demandas</div><div class="vl">' + esc(st.administrativo ?? '—') + '</div></div>'
+        + '    <div class="kpi" style="grid-column:span 2;" onclick="verDetalheSetorGabinete(\'DEA — Bosque & Fauna\', ' + Number(st.dea || 0) + ')"><div class="lb">DEA — Bosque & Educação Ambiental</div><div class="vl">' + esc(st.dea ?? '—') + '</div></div>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="card">'
+        + '  <div class="card-h"><span>O que precisa de atenção hoje</span><span class="badge ' + (alertas.length ? 'b-err' : 'b-ok') + '">' + alertas.length + '</span></div>'
+        + (alertas.length
+            ? alertas.slice(0, 15).map((a) => '<div class="list-item"><span class="badge b-warn">' + esc(a.setor) + '</span> <strong>' + esc(a.titulo) + '</strong>' + (a.detalhe ? ('<div class="list-meta">' + esc(a.detalhe) + '</div>') : '') + '</div>').join('')
+            : '<div class="empty">Nenhum gargalo crítico reportado no momento.</div>')
+        + '</div>';
+    }
+
+    function verDetalheSetorGabinete(setor, total) {
+      const alertas = ((DADOS.executivo && DADOS.executivo.alertas) || []).filter((a) => String(a.setor || '').toLowerCase().includes(setor.split(' ')[0].toLowerCase()));
+      let h = '<p style="margin:0 0 10px;"><strong>Total de registros ativos:</strong> ' + esc(total) + '</p>';
+      h += alertas.length
+        ? alertas.map((a) => '<div class="list-item"><strong>' + esc(a.titulo) + '</strong><div class="list-meta">' + esc(a.detalhe || '') + '</div></div>').join('')
+        : '<div class="empty">Sem pendências urgentes registradas neste setor.</div>';
+      abrirModal('Andamento — ' + setor, h);
+    }
+
+    // --- PRONTUÁRIO 360º ---
+    function renderProntuario360(el) {
+      el.innerHTML = ''
+        + '<div class="card">'
+        + '  <div class="card-h">Prontuário 360º (Busca Unificada)</div>'
+        + '  <div style="display:flex;gap:8px;">'
+        + '    <input id="p360-q" type="text" placeholder="Nome, empresa, CPF/CNPJ ou nº protocolo..." />'
+        + '    <button type="button" class="btn btn-pri btn-sm" onclick="buscar360()">Buscar</button>'
+        + '  </div>'
+        + '  <div id="p360-res" style="margin-top:12px;"></div>'
+        + '</div>';
+    }
+
+    async function buscar360() {
+      const q = (document.getElementById('p360-q').value || '').trim();
+      if (q.length < 3) { toast('Digite ao menos 3 caracteres.', 'warn'); return; }
+      const host = document.getElementById('p360-res');
+      host.innerHTML = '<div class="empty">Consultando bases integradas...</div>';
+      try {
+        const res = await chamarPortal('prontuario', { termo: q });
+        const prots = (res && res.protocolos) || [];
+        const doss = (res && res.dossies) || [];
+        const dcas = (res && res.processosDca) || [];
+        if (!prots.length && !doss.length && !dcas.length) {
+          host.innerHTML = '<div class="empty">Nenhum registro encontrado para "' + esc(q) + '".</div>';
+          return;
+        }
+        let h = '';
+        prots.forEach((p) => { h += '<div class="list-item"><span class="badge b-info">PROTOCOLO</span> <strong>' + esc(p.num || p.numero || '') + '</strong><div class="list-meta">' + esc(p.requerente || '') + ' • ' + esc(p.assunto || '') + ' • ' + esc(p.status || '') + '</div></div>'; });
+        doss.forEach((d) => { h += '<div class="list-item"><span class="badge b-warn">DFA</span> <strong>' + esc(d.num || d.id || '') + '</strong><div class="list-meta">' + esc(d.notificado || '') + ' • ' + esc(d.situacao || '') + '</div></div>'; });
+        dcas.forEach((c) => { h += '<div class="list-item"><span class="badge b-ok">DCA</span> <strong>' + esc(c.num || c.id || '') + '</strong><div class="list-meta">' + esc(c.empresa || '') + ' • ' + esc(c.etapa || '') + '</div></div>'; });
+        host.innerHTML = h;
+      } catch (e) {
+        host.innerHTML = '<div class="empty">Erro: ' + esc(e.message) + '</div>';
+      }
+    }
+
+    // --- GESTÃO DE USUÁRIOS (ADMIN — RESET SENHA + DESLOGAR INDIVIDUAL) ---
+    function renderUsuariosAdmin(el) {
+      const users = (DADOS.executivo && DADOS.executivo.usuarios) || [];
+      el.innerHTML = '<div class="card"><div class="card-h">Servidores & Controle de Dispositivos</div>'
+        + (users.length
+            ? users.map((u) => '<div class="list-item"><strong>' + esc(u.nome) + '</strong> <span class="badge ' + (u.ativo ? 'b-ok' : 'b-err') + '">' + esc(u.perfil) + '</span>'
+                + '<div class="list-meta">@' + esc(u.login) + ' • ' + esc(u.cargo || '') + '</div>'
+                + (u.id !== 'U-001'
+                    ? '<div class="row-actions">'
+                      + '<button type="button" class="btn btn-warn btn-sm" onclick="adminDeslogarServidor(\'' + esc(u.id) + '\',\'' + esc(u.nome) + '\')">Deslogar Dispositivos</button>'
+                      + '<button type="button" class="btn btn-sec btn-sm" onclick="adminResetarSenha(\'' + esc(u.id) + '\',\'' + esc(u.nome) + '\')">Resetar SEMMA2027</button>'
+                      + '</div>'
+                    : '')
+                + '</div>').join('')
+            : '<div class="empty">Toque em ↻ no topo para carregar os servidores.</div>')
+        + '</div>';
+    }
+
+    async function adminDeslogarServidor(uid, nome) {
+      if (!confirm('Desconectar imediatamente todos os celulares e computadores de ' + nome + '?')) return;
+      try {
+        const res = await chamarPortal('deslogar_usuario', { targetId: uid });
+        toast((res && res.msg) || 'Dispositivos desconectados!', 'ok');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    async function adminResetarSenha(uid, nome) {
+      if (!confirm('Gerar uma senha temporária aleatória para ' + nome + ' e deslogar todos os seus dispositivos?')) return;
+      try {
+        const res = await chamarPortal('resetar_senha', { targetId: uid, gerarTemporaria: true });
+        if (res && res.senhaTemporaria) {
+          prompt('Senha temporária gerada para ' + nome + ' (copie e envie ao servidor; troca obrigatória no 1º acesso):', res.senhaTemporaria);
+        }
+        toast((res && res.msg) || 'Senha temporária gerada!', 'ok');
+      } catch (e) { toast(e.message, 'err'); }
+    }
+
+    // --- PROTOCOLO (BALCÃO: P1, P2, P3, P4) ---
+    function renderProtocoloLista(el) {
+      const lista = Array.isArray(DADOS.protocolo) ? DADOS.protocolo : ((DADOS.protocolo && DADOS.protocolo.protocolos) || []);
+      el.innerHTML = '<div class="card"><div class="card-h">Consultar Protocolos</div>'
+        + '<input id="prot-q" type="text" placeholder="Buscar por número, nome ou assunto..." oninput="filtrarProtocolosMobile()" />'
+        + '<div id="prot-list-host" style="margin-top:10px;"></div></div>';
+      filtrarProtocolosMobile();
+    }
+
+    function filtrarProtocolosMobile() {
+      const host = document.getElementById('prot-list-host');
+      if (!host) return;
+      const q = (document.getElementById('prot-q').value || '').trim().toLowerCase();
+      const lista = Array.isArray(DADOS.protocolo) ? DADOS.protocolo : ((DADOS.protocolo && DADOS.protocolo.protocolos) || []);
+      const filt = lista.filter((p) => !q || JSON.stringify(p).toLowerCase().includes(q)).slice(0, 40);
+      host.innerHTML = filt.length
+        ? filt.map((p) => {
+            const num = p.numero || p.num || p.Protocolo || '';
+            const req = p.requerente || p.Requerente || '';
+            const ass = p.assunto || p.Assunto || '';
+            const st = p.status || p.Situacao || p.setorAtual || '';
+            const waTxt = 'SEMMA Tucuruí — Comprovante de Protocolo%0ANº: ' + encodeURIComponent(num) + '%0ARequerente: ' + encodeURIComponent(req) + '%0AAssunto: ' + encodeURIComponent(ass) + '%0AConsulta: https://semmatucurui.github.io/verifica/';
+            return '<div class="list-item"><strong>' + esc(num) + '</strong> <span class="badge b-info">' + esc(st) + '</span>'
+              + '<div class="list-meta">' + esc(req) + ' • ' + esc(ass) + '</div>'
+              + '<div class="row-actions">'
+              + '<a class="btn btn-wa btn-sm" href="https://wa.me/?text=' + waTxt + '" target="_blank" rel="noopener">WhatsApp (P4)</a>'
+              + '<button type="button" class="btn btn-sec btn-sm" onclick="abrirAnexoProtocoloModal(\'' + esc(num) + '\')">+ Foto Doc</button>'
+              + '</div></div>';
+          }).join('')
+        : '<div class="empty">Nenhum protocolo encontrado.</div>';
+    }
+
+    function abrirAnexoProtocoloModal(numProt) {
+      abrirModal('Anexar Foto ao Protocolo ' + numProt,
+        '<label>Observação do documento</label><input id="anx-prot-obs" type="text" placeholder="Ex: RG, comprovante de residência, ofício..." />'
+        + '<div id="anx-prot-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="enviarAnexoProtocolo(\'' + esc(numProt) + '\')">Salvar Fotos no Protocolo</button>');
+      renderWidgetFotos('anx-prot-fotos', false);
+    }
+
+    async function enviarAnexoProtocolo(numProt) {
+      if (!FOTOS_DRAFT.length) { toast('Tire ou selecione ao menos 1 foto.', 'warn'); return; }
+      const obs = (document.getElementById('anx-prot-obs').value || '').trim();
+      fecharModal();
+      const res = await enfileirarOuEnviar('protocolo', 'anexarFotoProtocoloMobile', [{
+        numeroProtocolo: numProt, observacao: obs, fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      }], 'Foto Protocolo ' + numProt);
+      if (res.enviadoAgora) toast('Fotos vinculadas ao Protocolo ' + numProt + '!', 'ok');
+    }
+
+    function renderProtocoloNovo(el) {
+      el.innerHTML = '<div class="card"><div class="card-h">Novo Protocolo Rápido (Balcão)</div>'
+        + '<label>Requerente / Cidadão</label><input id="pn-req" type="text" placeholder="Nome completo ou empresa" />'
+        + '<label>CPF / CNPJ</label><input id="pn-doc" type="text" placeholder="Opcional" />'
+        + '<label>Assunto / Solicitação</label><input id="pn-ass" type="text" placeholder="Ex: Poda de árvore, Licenciamento, Denúncia..." />'
+        + '<label>Setor de Destino</label><select id="pn-setor"><option value="DFA">DFA — Fiscalização</option><option value="DCA">DCA — Licenciamento</option><option value="DAF">DAF — Administrativo</option><option value="DEA">DEA — Educação / Bosque</option></select>'
+        + '<label>Observações / Endereço</label><textarea id="pn-obs" rows="2"></textarea>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="salvarProtocoloMobile()">Registrar Protocolo</button>'
+        + '</div>';
+    }
+
+    async function salvarProtocoloMobile() {
+      const req = (document.getElementById('pn-req').value || '').trim();
+      const ass = (document.getElementById('pn-ass').value || '').trim();
+      if (!req || !ass) { toast('Informe requerente e assunto.', 'warn'); return; }
+      const payload = {
+        requerente: req,
+        cpfCnpj: (document.getElementById('pn-doc').value || '').trim(),
+        assunto: ass,
+        setorDestino: document.getElementById('pn-setor').value,
+        observacoes: (document.getElementById('pn-obs').value || '').trim()
+      };
+      const res = await enfileirarOuEnviar('protocolo', 'registrarProtocolo', [payload], 'Novo Protocolo: ' + req);
+      if (res.enviadoAgora) {
+        toast('Protocolo registrado!', 'ok');
+        carregarDadosSetorAtivo();
+        abrirAba('prot_lista');
+      }
+    }
+
+    // --- DFA (DOSSIÊS + GUIAS + RGF + ATALHO SEMMA CAMPO) ---
+    function renderDfaDossies(el) {
+      const doss = (DADOS.dfa && (DADOS.dfa.dossies || DADOS.dfa.lista)) || [];
+      el.innerHTML = '<div class="card" style="background:#064e3b;color:#fff;">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">'
+        + '    <div><strong>Fiscalização de Rua?</strong><div style="font-size:11.5px;opacity:.9;">Use o SEMMA Campo para lavrar atos e diligências.</div></div>'
+        + '    <a class="btn btn-warn btn-sm" href="https://semmatucurui.github.io/campo/" target="_blank" rel="noopener">Abrir Campo</a>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="card"><div class="card-h">Dossiês e Prazos (' + doss.length + ')</div>'
+        + (doss.length
+            ? doss.slice(0, 40).map((d) => '<div class="list-item"><strong>' + esc(d.numero || d.id || '') + ' — ' + esc(d.notificado || d.nome || '') + '</strong> <span class="badge b-warn">' + esc(d.situacao || d.status || '') + '</span>'
+                + '<div class="list-meta">' + esc(d.endereco || d.local || '') + (d.vencimento ? (' • Vence: ' + esc(d.vencimento)) : '') + '</div>'
+                + '<div class="row-actions"><button type="button" class="btn btn-info btn-sm" onclick="abrirRotaMaps(\'' + esc(d.endereco || d.local || '') + '\',\'' + esc(d.coordenadas || '') + '\')">Rota GPS</button></div></div>').join('')
+            : '<div class="empty">Nenhum dossiê carregado.</div>')
+        + '</div>';
+    }
+
+    function renderDfaGuias(el) {
+      const guias = (DADOS.guias && (DADOS.guias.guias || DADOS.guias.lista)) || [];
+      el.innerHTML = '<div class="card"><div class="card-h"><span>Guias de Pescado (' + guias.length + ')</span><button type="button" class="btn btn-pri btn-sm" onclick="abrirLeitorQR()">Validar QR</button></div>'
+        + (guias.length
+            ? guias.slice(0, 40).map((g) => '<div class="list-item"><strong>Guia ' + esc(g.numero || g.num || g.ID || '') + '</strong> <span class="badge b-ok">' + esc(g.status || g.Situacao || 'ATIVA') + '</span>'
+                + '<div class="list-meta">' + esc(g.emissor || g.Emissor || '') + ' → ' + esc(g.destinatario || g.Destinatario || '') + ' • ' + esc(g.pesoTotal || g.Peso || '') + '</div></div>').join('')
+            : '<div class="empty">Nenhuma guia carregada.</div>')
+        + '</div>';
+    }
+
+    // --- DCA ENXUTO (C1 CONSULTA + C2 VISTORIA OFFLINE) ---
+    function renderDcaProcessos(el) {
+      const procs = (DADOS.dca && (DADOS.dca.processos || DADOS.dca.lista)) || [];
+      el.innerHTML = '<div class="card"><div class="card-h"><span>Processos DCA (' + procs.length + ')</span><button type="button" class="btn btn-pri btn-sm" onclick="abrirLeitorQR()">QR Licença</button></div>'
+        + '<input id="dca-q" type="text" placeholder="Buscar empresa, CNPJ ou número..." oninput="filtrarDcaMobile()" />'
+        + '<div id="dca-list-host" style="margin-top:10px;"></div></div>';
+      filtrarDcaMobile();
+    }
+
+    function filtrarDcaMobile() {
+      const host = document.getElementById('dca-list-host');
+      if (!host) return;
+      const q = (document.getElementById('dca-q').value || '').trim().toLowerCase();
+      const procs = (DADOS.dca && (DADOS.dca.processos || DADOS.dca.lista)) || [];
+      const filt = procs.filter((p) => !q || JSON.stringify(p).toLowerCase().includes(q)).slice(0, 40);
+      host.innerHTML = filt.length
+        ? filt.map((p) => {
+            const id = p.ID || p.id || '';
+            const num = p.Numero || p.numero || p.Protocolo || id;
+            const emp = p.Empresa || p.empresa || p.Requerente || '';
+            const etapa = p.Etapa || p.etapa || p.Status || '';
+            return '<div class="list-item"><strong>' + esc(num) + ' — ' + esc(emp) + '</strong><div class="list-meta"><span class="badge b-info">' + esc(etapa) + '</span></div>'
+              + '<div class="row-actions"><button type="button" class="btn btn-pri btn-sm" onclick="iniciarVistoriaDcaPara(\'' + esc(id) + '\',\'' + esc(num) + '\',\'' + esc(emp) + '\')">Fazer Vistoria + Fotos</button></div></div>';
+          }).join('')
+        : '<div class="empty">Nenhum processo encontrado.</div>';
+    }
+
+    let DCA_VIST_ALVO = null;
+    function iniciarVistoriaDcaPara(id, num, emp) {
+      DCA_VIST_ALVO = { id: id, num: num, emp: emp };
+      abrirAba('dca_vist');
+    }
+
+    function renderDcaVistoria(el) {
+      capturarGps();
+      const procs = (DADOS.dca && (DADOS.dca.processos || DADOS.dca.lista)) || [];
+      el.innerHTML = '<div class="card"><div class="card-h">Vistoria Técnica em Campo (DCA)</div>'
+        + '<label>Processo Vinculado</label>'
+        + '<select id="dv-proc">'
+        + '<option value="">-- Selecione o Processo --</option>'
+        + procs.slice(0, 200).map((p) => {
+            const id = p.ID || p.id || '';
+            const lbl = (p.Numero || p.numero || id) + ' — ' + (p.Empresa || p.empresa || p.Requerente || '');
+            const sel = (DCA_VIST_ALVO && DCA_VIST_ALVO.id === id) ? ' selected' : '';
+            return '<option value="' + esc(id) + '" data-num="' + esc(p.Numero || p.numero || id) + '" data-emp="' + esc(p.Empresa || p.empresa || '') + '"' + sel + '>' + esc(lbl) + '</option>';
+          }).join('')
+        + '</select>'
+        + '<label>Relato / Constatação de Campo</label><textarea id="dv-relato" rows="3" placeholder="Descreva as condições observadas no local para o parecer técnico no prédio..."></textarea>'
+        + '<div id="dv-gps-box" style="font-size:11.5px;color:#065f46;margin-top:6px;">GPS: capturando coordenadas...</div>'
+        + '<label>Fotos da Vistoria (até 4 por envio — Câmera ou Timestamp)</label><div id="dv-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:14px;" onclick="enviarVistoriaDca()">Salvar Vistoria no Processo (Funciona Offline)</button>'
+        + '</div>';
+      renderWidgetFotos('dv-fotos', true);
+      capturarGps((g) => {
+        const b = document.getElementById('dv-gps-box');
+        if (b) b.textContent = g ? ('GPS capturado: ' + g.lat + ', ' + g.lng + ' (±' + g.acc + 'm)') : 'GPS indisponível (será salvo sem coordenadas).';
+      });
+    }
+
+    async function enviarVistoriaDca() {
+      const sel = document.getElementById('dv-proc');
+      const opt = sel.options[sel.selectedIndex];
+      const procId = sel.value;
+      if (!procId) { toast('Selecione um processo DCA.', 'warn'); return; }
+      const relato = (document.getElementById('dv-relato').value || '').trim();
+      if (!relato && !FOTOS_DRAFT.length) { toast('Informe o relato ou adicione fotos.', 'warn'); return; }
+      const payload = {
+        processoId: procId,
+        numeroProcesso: opt ? opt.dataset.num : procId,
+        empresa: opt ? opt.dataset.emp : '',
+        relato: relato,
+        dataHoraAparelho: new Date().toLocaleString('pt-BR'),
+        lat: GPS_ATUAL ? GPS_ATUAL.lat : '',
+        lng: GPS_ATUAL ? GPS_ATUAL.lng : '',
+        precisaoGps: GPS_ATUAL ? GPS_ATUAL.acc : '',
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      };
+      const res = await enfileirarOuEnviar('licenciamento', 'registrarVistoriaCampoDCA', [payload], 'Vistoria DCA ' + payload.numeroProcesso);
+      if (res.enviadoAgora) toast('Vistoria e fotos vinculadas ao processo no Drive!', 'ok');
+      document.getElementById('dv-relato').value = '';
+      renderWidgetFotos('dv-fotos', true);
+    }
+
+    // --- DAF (FOTOS DE BENS/DOCS + TRAILERS GETAT + EQUATORIAL) ---
+    function renderDafFotos(el) {
+      el.innerHTML = '<div class="card"><div class="card-h">Anexar Foto a Documento / Bem (DAF)</div>'
+        + '<label>Categoria</label><select id="df-cat"><option>Termo de Bem Devolvido / Caixa de Som</option><option>Documento / Ofício Recebido</option><option>Comprovação de Poda / Equatorial</option><option>Outro Documento DAF</option></select>'
+        + '<label>Nº de Referência (Termo, Caixa, Protocolo ou Ofício)</label><input id="df-ref" type="text" placeholder="Ex: Termo 05/2027 ou Caixa CX-01" />'
+        + '<label>Observação</label><textarea id="df-obs" rows="2" placeholder="Detalhes da entrega/devolução ou estado do bem..."></textarea>'
+        + '<div id="df-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="enviarAnexoDaf()">Salvar Fotos no DAF (Drive)</button>'
+        + '</div>';
+      renderWidgetFotos('df-fotos', false);
+    }
+
+    async function enviarAnexoDaf() {
+      const ref = (document.getElementById('df-ref').value || '').trim();
+      if (!ref || !FOTOS_DRAFT.length) { toast('Informe a referência e adicione ao menos 1 foto.', 'warn'); return; }
+      const res = await enfileirarOuEnviar('administrativo', 'registrarAnexoMobileDAF', [{
+        categoria: document.getElementById('df-cat').value,
+        referencia: ref,
+        observacao: (document.getElementById('df-obs').value || '').trim(),
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      }], 'Anexo DAF ' + ref);
+      if (res.enviadoAgora) toast('Fotos salvas no Drive do DAF!', 'ok');
+      document.getElementById('df-ref').value = '';
+      document.getElementById('df-obs').value = '';
+      renderWidgetFotos('df-fotos', false);
+    }
+
+    function renderDafTrailers(el) {
+      capturarGps();
+      el.innerHTML = '<div class="card"><div class="card-h">Cadastro de Trailers / Feiras (GETAT & Produtor)</div>'
+        + '<label>Local / Feira</label><select id="tf-feira"><option value="FEIRA DO GETAT">Feira do GETAT (Trailers)</option><option value="FEIRA DO PRODUTOR RURAL">Feira do Produtor Rural</option><option value="OUTRO ESPAÇO PÚBLICO">Outro Espaço Público</option></select>'
+        + '<label>Nome do Responsável / Permissionário</label><input id="tf-nome" type="text" placeholder="Nome completo" />'
+        + '<div class="chk-grid"><div><label>CPF / CNPJ</label><input id="tf-cpf" type="text" /></div><div><label>Telefone</label><input id="tf-tel" type="text" /></div></div>'
+        + '<div class="chk-grid"><div><label>Nº Box / Trailer</label><input id="tf-box" type="text" /></div><div><label>Ramo / Atividade</label><input id="tf-ramo" type="text" placeholder="Ex: Lanches, Açaí..." /></div></div>'
+        + '<div class="chk-grid">'
+        + '  <div><label>Água Potável</label><select id="tf-agua"><option>Regular</option><option>Precária / Improvisada</option><option>Sem acesso</option></select></div>'
+        + '  <div><label>Descarte Óleo / Resíduos</label><select id="tf-oleo"><option>Adequado (Coleta/Recipiente)</option><option>Irregular (Solo/Rede pluvial)</option><option>Não se aplica</option></select></div>'
+        + '  <div><label>Gás / Energia</label><select id="tf-gas"><option>Regular</option><option>Irregular / Risco</option></select></div>'
+        + '  <div><label>Permissão / Alvará</label><select id="tf-alv"><option>Possui permissão</option><option>Vencida</option><option>Sem permissão</option></select></div>'
+        + '</div>'
+        + '<label>Situação Sanitária / Ambiental e Observações</label><textarea id="tf-obs" rows="2" placeholder="Condições de higiene, fossa, lixo, estrutura do trailer..."></textarea>'
+        + '<div id="tf-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="salvarTrailerDaf()">Salvar Cadastro + Fotos (Funciona Offline)</button>'
+        + '</div>';
+      renderWidgetFotos('tf-fotos', true);
+    }
+
+    async function salvarTrailerDaf() {
+      const nome = (document.getElementById('tf-nome').value || '').trim();
+      if (!nome) { toast('Informe o nome do responsável.', 'warn'); return; }
+      const payload = {
+        feiraUnidade: document.getElementById('tf-feira').value,
+        nomeCompleto: nome,
+        cpfCnpj: (document.getElementById('tf-cpf').value || '').trim(),
+        telefone: (document.getElementById('tf-tel').value || '').trim(),
+        numBox: (document.getElementById('tf-box').value || '').trim(),
+        ramoAtividade: (document.getElementById('tf-ramo').value || '').trim(),
+        aguaPotavel: document.getElementById('tf-agua').value,
+        descarteOleo: document.getElementById('tf-oleo').value,
+        usoGas: document.getElementById('tf-gas').value,
+        alvaraPermissao: document.getElementById('tf-alv').value,
+        higieneAmbiente: (document.getElementById('tf-obs').value || '').trim(),
+        lat: GPS_ATUAL ? GPS_ATUAL.lat : '',
+        lng: GPS_ATUAL ? GPS_ATUAL.lng : '',
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      };
+      const res = await enfileirarOuEnviar('administrativo', 'salvarTrailerFeiraMobileDAF', [payload], 'Trailer/Feira: ' + nome);
+      if (res.enviadoAgora) toast('Cadastro de trailer/feira salvo no DAF!', 'ok');
+      document.getElementById('tf-nome').value = '';
+      renderWidgetFotos('tf-fotos', true);
+    }
+
+    function renderDafEquatorial(el) {
+      const eqs = (DADOS.daf && (DADOS.daf.equatorial || DADOS.daf.controleEquatorial)) || [];
+      el.innerHTML = '<div class="card"><div class="card-h">Controle Equatorial / Podas (' + eqs.length + ')</div>'
+        + (eqs.length
+            ? eqs.slice(0, 40).map((e) => '<div class="list-item"><strong>' + esc(e.protocolo || e.id || '') + ' — ' + esc(e.endereco || e.local || '') + '</strong> <span class="badge b-warn">' + esc(e.risco || e.status || '') + '</span>'
+                + '<div class="list-meta">Conta Contrato: ' + esc(e.contaContrato || '-') + ' • Prazo: ' + esc(e.prazo || '-') + '</div></div>').join('')
+            : '<div class="empty">Nenhum registro Equatorial carregado.</div>')
+        + '</div>';
+    }
+
+    // --- DEA / BOSQUE & RGF (E1, E2, E3, E4 + F3) ---
+    function renderFaunaRgf(el) {
+      const regs = (DADOS.dea && DADOS.dea.faunaRegistro) || [];
+      const ativos = regs.filter((r) => r.Status === 'SOB GUARDA' || r.Status === 'PENDENTE RECEBIMENTO');
+      const ehFiscal = (SETOR_ATIVO === 'FISCALIZACAO');
+      el.innerHTML = '<div class="card"><div class="card-h"><span>Fauna do Bosque — RGF (' + ativos.length + ')</span>'
+        + '<button type="button" class="btn btn-pri btn-sm" onclick="abrirNovoRgfMobile(' + (ehFiscal ? 'true' : 'false') + ')">' + (ehFiscal ? '+ Encaminhar DFA' : '+ Novo RGF') + '</button></div>'
+        + (ativos.length
+            ? ativos.map((r) => '<div class="list-item"><strong>' + esc(r.RGF) + ' — ' + esc(r.Nome_Popular) + '</strong> <span class="badge ' + (r.Status === 'SOB GUARDA' ? 'b-ok' : 'b-warn') + '">' + esc(r.Status) + '</span>'
+                + '<div class="list-meta">' + esc(r.Tipo_Registro) + ' (Qtd: ' + esc(r.Qtd_Atual) + ') • Recinto: ' + esc(r.Recinto || 'A definir') + ' • Origem: ' + esc(r.Origem) + '</div>'
+                + ((!ehFiscal && r.Status === 'PENDENTE RECEBIMENTO')
+                    ? '<div class="row-actions"><button type="button" class="btn btn-pri btn-sm" onclick="abrirAceiteRgfMobile(\'' + esc(r.RGF) + '\')">Conferir e Aceitar Guarda</button></div>'
+                    : '')
+                + '</div>').join('')
+            : '<div class="empty">Nenhum animal/lote ativo no RGF.</div>')
+        + '</div>';
+    }
+
+    function abrirNovoRgfMobile(ehEncaminhamentoDfa) {
+      const recs = ((DADOS.dea && DADOS.dea.faunaRecintos) || []).filter((r) => String(r.Ativo || 'SIM').toUpperCase() === 'SIM');
+      abrirModal(ehEncaminhamentoDfa ? 'Encaminhar Animal ao Bosque (DFA)' : 'Novo Registro no RGF',
+        '<label>Espécie (Nome Popular)</label><input id="rgm-esp" type="text" placeholder="Ex: Curió, Papagaio, Jabuti..." />'
+        + '<div class="chk-grid"><div><label>Tipo</label><select id="rgm-tipo"><option value="INDIVIDUAL">Individual</option><option value="LOTE">Lote Numerado</option></select></div><div><label>Quantidade</label><input id="rgm-qtd" type="number" min="1" value="1" /></div></div>'
+        + '<label>Origem</label><select id="rgm-ori"><option value="APREENSÃO DFA">Apreensão DFA</option><option value="ENTREGA VOLUNTÁRIA">Entrega Voluntária</option><option value="RESGATE">Resgate</option></select>'
+        + '<label>Documento / Ofício / Entregante</label><input id="rgm-doc" type="text" placeholder="Ex: Ofício PC, Termo, Nome do cidadão" />'
+        + (!ehEncaminhamentoDfa ? ('<label>Recinto</label><select id="rgm-rec"><option value="">-- Selecione --</option>' + recs.map((r) => '<option>' + esc(r.Nome) + '</option>').join('') + '</select>') : '')
+        + '<div id="rgm-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="salvarRgfMobile(' + (ehEncaminhamentoDfa ? 'true' : 'false') + ')">Salvar no RGF (Funciona Offline)</button>');
+      renderWidgetFotos('rgm-fotos', true);
+    }
+
+    async function salvarRgfMobile(ehEnc) {
+      const esp = (document.getElementById('rgm-esp').value || '').trim();
+      if (!esp) { toast('Informe o nome popular da espécie.', 'warn'); return; }
+      const fn = ehEnc ? 'encaminharAnimalBosqueRGF' : 'cadastrarAnimalRGF';
+      const payload = {
+        nomePopular: esp,
+        tipoRegistro: document.getElementById('rgm-tipo').value,
+        qtdInicial: parseInt(document.getElementById('rgm-qtd').value || '1', 10),
+        origem: document.getElementById('rgm-ori').value,
+        documentoRef: (document.getElementById('rgm-doc').value || '').trim(),
+        recinto: document.getElementById('rgm-rec') ? document.getElementById('rgm-rec').value : '',
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      };
+      fecharModal();
+      const res = await enfileirarOuEnviar('dea', fn, [payload], 'RGF: ' + esp);
+      if (res.enviadoAgora) { toast('Registro salvo no RGF!', 'ok'); carregarDadosSetorAtivo(); }
+    }
+
+    function abrirAceiteRgfMobile(rgf) {
+      const recs = ((DADOS.dea && DADOS.dea.faunaRecintos) || []).filter((r) => String(r.Ativo || 'SIM').toUpperCase() === 'SIM');
+      abrirModal('Aceitar Guarda — ' + rgf,
+        '<label>Recinto de Alocação</label><select id="ac-rec">' + recs.map((r) => '<option>' + esc(r.Nome) + '</option>').join('') + '</select>'
+        + '<label>Observações da Conferência Física</label><textarea id="ac-obs" rows="2"></textarea>'
+        + '<div id="ac-fotos"></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="confirmarAceiteRgfMobile(\'' + esc(rgf) + '\')">Confirmar Guarda no Bosque</button>');
+      renderWidgetFotos('ac-fotos', true);
+    }
+
+    async function confirmarAceiteRgfMobile(rgf) {
+      const payload = {
+        rgf: rgf,
+        recinto: document.getElementById('ac-rec').value,
+        observacoes: (document.getElementById('ac-obs').value || '').trim(),
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      };
+      fecharModal();
+      const res = await enfileirarOuEnviar('dea', 'aceitarGuardaBosqueRGF', [payload], 'Aceite Guarda ' + rgf);
+      if (res.enviadoAgora) { toast('Guarda confirmada no RGF!', 'ok'); carregarDadosSetorAtivo(); }
+    }
+
+    function renderChamadaBosque(el) {
+      const guarda = ((DADOS.dea && DADOS.dea.faunaRegistro) || []).filter((r) => r.Status === 'SOB GUARDA');
+      el.innerHTML = '<div class="card"><div class="card-h">Conferência / Chamada do Bosque (' + guarda.length + ')</div>'
+        + '<p style="font-size:12px;color:#475569;margin:0 0 10px;">Ao marcar <strong>Divergente</strong> ou <strong>Ausente</strong>, informe justificativa obrigatória e anexe foto do recinto para abertura de ocorrência de apuração.</p>'
+        + (guarda.length
+            ? guarda.map((r, i) => '<div class="list-item"><strong>' + esc(r.RGF) + ' — ' + esc(r.Nome_Popular) + '</strong><div class="list-meta">Recinto: ' + esc(r.Recinto || '-') + ' • Esperado: ' + esc(r.Qtd_Atual) + '</div>'
+                + '<div class="chk-grid" style="margin-top:6px;">'
+                + '<select id="ch-st-' + i + '" data-rgf="' + esc(r.RGF) + '" data-esp="' + esc(r.Nome_Popular) + '" data-rec="' + esc(r.Recinto || '') + '" data-qtd="' + esc(r.Qtd_Atual) + '"><option value="PRESENTE">PRESENTE</option><option value="DIVERGENTE">DIVERGENTE</option><option value="AUSENTE">AUSENTE</option></select>'
+                + '<input id="ch-obs-' + i + '" type="text" placeholder="Justificativa (obrig. se ausente)" />'
+                + '</div></div>').join('')
+              + '<label>Foto do Recinto (Obrigatória se houver Ausente / Divergente)</label><div id="ch-fotos"></div>'
+              + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="enviarChamadaBosque(' + guarda.length + ')">Finalizar Chamada (Funciona Offline)</button>'
+            : '<div class="empty">Nenhum animal sob guarda para conferência.</div>')
+        + '</div>';
+      if (guarda.length) renderWidgetFotos('ch-fotos', true);
+    }
+
+    async function enviarChamadaBosque(total) {
+      const itens = [];
+      let temAlerta = false;
+      for (let i = 0; i < total; i++) {
+        const sel = document.getElementById('ch-st-' + i);
+        const obs = (document.getElementById('ch-obs-' + i).value || '').trim();
+        const st = sel.value;
+        if (st !== 'PRESENTE') {
+          temAlerta = true;
+          if (!obs) { toast('Informe a justificativa para ' + sel.dataset.rgf + ' (' + st + ').', 'err'); return; }
+        }
+        itens.push({
+          rgf: sel.dataset.rgf, especie: sel.dataset.esp, recinto: sel.dataset.rec,
+          qtdEsperada: Number(sel.dataset.qtd || 1), qtdConferida: st === 'AUSENTE' ? 0 : Number(sel.dataset.qtd || 1),
+          situacao: st, obs: obs
+        });
+      }
+      if (temAlerta && !FOTOS_DRAFT.length) {
+        toast('Obrigatório anexar foto do recinto quando houver animal Ausente ou Divergente.', 'err');
+        return;
+      }
+      const res = await enfileirarOuEnviar('dea', 'registrarConferenciaRGF', [{
+        tipo: SETOR_ATIVO === 'FISCALIZACAO' ? 'CONFERÊNCIA SURPRESA (DFA)' : 'CHAMADA DE ROTINA (DEA)',
+        itens: itens,
+        observacoes: temAlerta ? 'Ocorrência de divergência aberta para apuração com foto do recinto.' : 'Plantel conferido integralmente.',
+        fotosBase64: FOTOS_DRAFT.map((f) => f.dataUrl)
+      }], 'Chamada do Bosque (' + itens.length + ' fichas)');
+      if (res.enviadoAgora) { toast('Conferência registrada no RGF!', 'ok'); carregarDadosSetorAtivo(); }
+    }
+
+    function renderBosqueAcoes(el) {
+      const ags = (DADOS.dea && DADOS.dea.agendamentos) || [];
+      el.innerHTML = '<div class="card"><div class="card-h">Agenda do Bosque (' + ags.length + ')</div>'
+        + (ags.length
+            ? ags.slice(0, 15).map((a) => '<div class="list-item"><strong>' + esc(a.Escola_Instituicao || a.Nome || '') + '</strong> <span class="badge b-info">' + esc(a.Status || '') + '</span><div class="list-meta">' + esc(a.Data_Visita || '') + ' • ' + esc(a.Turno || '') + ' • ' + esc(a.Qtd_Pessoas || '') + ' pessoas</div></div>').join('')
+            : '<div class="empty">Nenhuma visita agendada carregada.</div>')
+        + '</div>'
+        + '<div class="card"><div class="card-h">Registrar Ação Educativa / Mudas</div>'
+        + '<label>Título / Escola / Local</label><input id="ac-tit" type="text" placeholder="Ex: Palestra Escola X / Doação de Mudas" />'
+        + '<div class="chk-grid"><div><label>Público Atendido</label><input id="ac-pub" type="number" value="0" /></div><div><label>Mudas Doadas</label><input id="ac-mud" type="number" value="0" /></div></div>'
+        + '<button type="button" class="btn btn-pri btn-full" style="margin-top:12px;" onclick="salvarAcaoEducativaMobile()">Registrar Ação</button>'
+        + '</div>';
+    }
+
+    async function salvarAcaoEducativaMobile() {
+      const tit = (document.getElementById('ac-tit').value || '').trim();
+      if (!tit) { toast('Informe o título/local da ação.', 'warn'); return; }
+      const res = await enfileirarOuEnviar('dea', 'salvarAcaoEducativaDEA', [{
+        titulo: tit,
+        data: new Date().toISOString().slice(0, 10),
+        publico: Number(document.getElementById('ac-pub').value || 0),
+        mudas: Number(document.getElementById('ac-mud').value || 0)
+      }], 'Ação Educativa: ' + tit);
+      if (res.enviadoAgora) { toast('Ação educativa registrada!', 'ok'); document.getElementById('ac-tit').value = ''; }
+    }
+
+    // --- CONTA / LOGOUT SEGURO BYOD ---
+    function renderConta(el) {
+      const u = (SESS && SESS.user) || {};
+      el.innerHTML = '<div class="card">'
+        + '  <div class="card-h">Minha Conta</div>'
+        + '  <p style="margin:0 0 6px;"><strong>' + esc(u.nome || '') + '</strong></p>'
+        + '  <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">Login: @' + esc(u.login || '') + ' • Perfil: ' + esc(u.perfil || '') + '</p>'
+        + '  <button type="button" class="btn btn-sec btn-full" style="margin-bottom:8px;" onclick="abrirModalFilaOffline()">Ver Fila de Sincronização Offline</button>'
+        + '  <button type="button" class="btn btn-err btn-full" onclick="fazerLogoutSeguro()">Sair e Limpar Cache do Celular</button>'
+        + '</div>';
+    }
+
+    async function fazerLogoutSeguro() {
+      try {
+        const uidAtual = String((SESS && SESS.user && SESS.user.id) || '');
+        const todos = await dbGetAll('fila_envio');
+        const pendentes = (todos || []).filter((it) => !it.ownerId || String(it.ownerId) === uidAtual);
+        if (pendentes.length > 0) {
+          if (navigator.onLine) {
+            const sincronizarAntes = confirm(
+              'Você tem ' + pendentes.length + ' registro(s) pendente(s) na fila offline.\n\n'
+              + 'Clique em OK para SINCRONIZAR agora antes de sair, ou em CANCELAR para sair MANTENDO a fila salva vinculada ao seu usuário.'
+            );
+            if (sincronizarAntes) {
+              await processarFilaOffline(false);
+            }
+          } else {
+            alert('Você tem ' + pendentes.length + ' registro(s) pendente(s) sem sinal. A fila será mantida vinculada ao seu usuário e enviada no seu próximo login.');
+          }
+        }
+      } catch (e) {}
+      if (SESS && SESS.token && navigator.onLine) {
+        try { await chamarPortal('sair'); } catch (e) {}
+      }
+      await limparTodosDadosLocaisBYOD();
+      mostrarTela('login');
+      toast('Sessão encerrada e cache de consulta limpo.', 'ok');
+    }
+
+    // =========================================================================
+    // LOGIN, TROCA DE SENHA E BOOT DO APP
+    // =========================================================================
+    function iniciarSessaoApp() {
+      const u = SESS.user || {};
+      const perfil = String(u.perfil || '').toUpperCase();
+      document.getElementById('tb-title').textContent = perfil === 'SECRETARIO' ? 'Gabinete — SEMMA Tucuruí' : 'SEMMA Tucuruí';
+      document.getElementById('tb-sub').textContent = (u.nome || u.login) + ' • ' + perfil;
+      document.getElementById('admin-sector-bar').classList.toggle('hidden', perfil !== 'ADMIN');
+      SETOR_ATIVO = perfil;
+      const itens = MENUS_SETOR[SETOR_ATIVO] || MENUS_SETOR.SECRETARIO;
+      ABA_ATIVA = itens[0].id;
+      mostrarTela('app');
+      if (perfil === 'ADMIN') {
+        document.querySelectorAll('.admin-chip').forEach((b) => b.classList.toggle('active', b.dataset.sec === 'ADMIN'));
+      }
+      renderBottomNav();
+      renderConteudo();
+      atualizarSeloSync();
+      carregarDadosSetorAtivo();
+      processarFilaOffline(true);
+    }
+
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-entrar');
+      btn.disabled = true; btn.textContent = 'Autenticando...';
+      try {
+        const login = document.getElementById('in-login').value.trim();
+        const senha = document.getElementById('in-senha').value;
+        const manter = document.getElementById('in-manter').checked;
+        const res = await postJsonGas(PORTAL_API_URL, { acao: 'login', login: login, senha: senha, manterConectado: manter });
+        if (!res || !res.ok) { toast((res && res.msg) || 'Login ou senha inválidos.', 'err'); return; }
+        SESS = {
+          token: res.token,
+          user: res.user,
+          mobile: res.mobile,
+          tokenRenovadoEm: Date.now(),
+          expiraLocalMs: Date.now() + (manter ? 30 : 1) * 24 * 60 * 60 * 1000
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SESS));
+        if (res.precisaTrocarSenha && String(res.user.perfil || '').toUpperCase() !== 'ADMIN') {
+          window.__senhaAtualTemp = senha;
+          mostrarTela('troca');
+        } else {
+          iniciarSessaoApp();
+        }
+      } catch (err) {
+        toast('Erro de conexão: ' + (err && err.message ? err.message : err), 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar no Setor';
+      }
+    });
+
+    document.getElementById('form-troca-senha').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const n1 = document.getElementById('ts-nova').value.trim();
+      const n2 = document.getElementById('ts-conf').value.trim();
+      if (n1.length < 6 || n1 !== n2) { toast('As senhas precisam coincidir e ter ao menos 6 caracteres.', 'err'); return; }
+      if (n1.toUpperCase() === 'SEMMA2027') { toast('Escolha uma senha diferente da senha padrão.', 'err'); return; }
+      try {
+        const res = await chamarPortal('alterar_senha', { senhaAtual: window.__senhaAtualTemp || 'SEMMA2027', novaSenha: n1 });
+        if (!res || !res.ok) { toast((res && res.msg) || 'Erro ao alterar senha.', 'err'); return; }
+        window.__senhaAtualTemp = null;
+        toast('Senha pessoal salva com sucesso!', 'ok');
+        iniciarSessaoApp();
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    window.addEventListener('online', () => { atualizarSeloSync(); processarFilaOffline(false); });
+    window.addEventListener('offline', () => { atualizarSeloSync(); });
+
+    (async function boot() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').then((reg) => {
+          const tentarAtivar = (worker) => {
+            if (!worker) return;
+            if (!SYNC_RUNNING) {
+              worker.postMessage({ type: 'SKIP_WAITING' });
+            } else {
+              const t = setInterval(() => {
+                if (!SYNC_RUNNING) {
+                  clearInterval(t);
+                  worker.postMessage({ type: 'SKIP_WAITING' });
+                }
+              }, 3000);
+            }
+          };
+          if (reg.waiting) tentarAtivar(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                tentarAtivar(nw);
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved && saved.token && Number(saved.expiraLocalMs || 0) > Date.now()) {
+            SESS = saved;
+            iniciarSessaoApp();
+            // Valida sessão online em segundo plano (detecta revogação pelo Admin)
+            if (navigator.onLine) {
+              chamarPortal('restaurar').then((res) => {
+                if (res && res.ok) {
+                  SESS.user = res.user;
+                  SESS.mobile = res.mobile;
+                  SESS.tokenRenovadoEm = Date.now();
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(SESS));
+                }
+              }).catch(() => {});
+            }
+            return;
+          } else {
+            await limparTodosDadosLocaisBYOD();
+          }
+        }
+      } catch (e) {}
+      mostrarTela('login');
+    })();
+  </script>
+</body>
+</html>
