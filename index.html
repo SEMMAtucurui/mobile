@@ -284,15 +284,32 @@
       return 'Boa noite';
     }
 
+    function extrairRuaTucuruiMaps(endereco) {
+      let rua = String(endereco || '').trim();
+      if (!rua) return 'Tucuruí - PA';
+      rua = rua.replace(/^(end(ere[çc]o)?\.?|local(iza[çc][ãa]o)?\.?|logradouro)\s*:?\s*/i, '');
+      rua = rua.replace(/\([^)]*\)/g, ' ');
+      rua = rua.split(/[,;|]|\s+-\s+/)[0];
+      rua = rua.replace(/(?:^|\s)(n[º°]\.?|n\.|num\.?|n[uú]mero|casa|cs\.?|bloco|apto?\.?|fundos|esquina|esq\.?|pr[oó]xim[oa]|prox\.?|em\s+frente|ao\s+lado|atr[aá]s|ref\.?|refer[eê]ncia|bairro|setor|quadra|qd\.?|lote|lt\.?|cep|s\s*\/\s*n|s\.n\.?|sem\s+n[uú]mero)(?=\s|$|\d|:).*$/i, '');
+      rua = rua.replace(/\s+\d+[a-zA-Z0-9\/-]*\s*$/, '');
+      rua = rua.replace(/^r\.\s*/i, 'Rua ')
+               .replace(/^av\.\s*/i, 'Avenida ')
+               .replace(/^(tv|trav)\.\s*/i, 'Travessa ')
+               .replace(/^al\.\s*/i, 'Alameda ')
+               .replace(/^rod\.\s*/i, 'Rodovia ')
+               .replace(/^estr\.\s*/i, 'Estrada ');
+      rua = rua.replace(/\s{2,}/g, ' ').replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, '');
+      if (!rua) return 'Tucuruí - PA';
+      return /tucuru/i.test(rua) ? rua : (rua + ', Tucuruí - PA');
+    }
+
     function abrirRotaMaps(endereco, coords) {
       let dest = '';
       const cMatch = String(coords || endereco || '').match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/);
       if (cMatch) {
         dest = cMatch[1] + ',' + cMatch[2];
       } else {
-        let limpo = String(endereco || '').replace(/^(end[a-z.]*:|local:)\s*/i, '').replace(/\s+/g, ' ').trim();
-        if (limpo && !/tucuru/i.test(limpo)) limpo += ', Tucuruí - PA, Brasil';
-        dest = limpo || 'Tucuruí - PA';
+        dest = extrairRuaTucuruiMaps(endereco);
       }
       window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest), '_blank', 'noopener');
     }
